@@ -1,0 +1,236 @@
+{% extends "base.html" %}
+
+{% block title %}About{% endblock %}
+{% block meta_description %}Learn about Natural Language Processing, VADER Sentiment Analysis, and how SentimentIQ uses NLP to decode stock market news sentiment.{% endblock %}
+
+{% block content %}
+
+<section class="page-header about-header">
+  <div class="container">
+    <div class="page-header-content">
+      <div class="section-badge"><i class="bi bi-info-circle me-2"></i>About the Project</div>
+      <h1 class="page-header-title">About <span class="gradient-text">SentimentIQ</span></h1>
+      <p class="page-header-sub">A B.Tech Minor Degree Project exploring the intersection of NLP and financial analytics</p>
+    </div>
+  </div>
+</section>
+
+<section class="section-padding">
+<div class="container">
+
+  <!-- NLP Explanation -->
+  <div class="row g-4 mb-5 align-items-center">
+    <div class="col-lg-6">
+      <div class="glass-card about-card animate-fade-up">
+        <div class="about-card-icon bg-primary bg-opacity-15">
+          <i class="bi bi-translate text-primary"></i>
+        </div>
+        <h2 class="about-card-title">What is <span class="gradient-text">Natural Language Processing?</span></h2>
+        <p>
+          <strong>Natural Language Processing (NLP)</strong> is a branch of Artificial Intelligence that
+          enables computers to understand, interpret, and generate human language. It bridges the gap
+          between human communication and machine understanding.
+        </p>
+        <p>
+          NLP techniques include text classification, named entity recognition, machine translation,
+          question answering, and — most relevant to this project — <strong>sentiment analysis</strong>.
+        </p>
+        <div class="nlp-pillars mt-3">
+          {% for pillar in ['Tokenization', 'POS Tagging', 'Sentiment Analysis', 'NER', 'Text Classification'] %}
+          <span class="badge bg-primary bg-opacity-15 text-primary me-2 mb-2 p-2">{{ pillar }}</span>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="glass-card about-card animate-fade-up" style="animation-delay:0.15s">
+        <div class="about-card-icon bg-success bg-opacity-15">
+          <i class="bi bi-emoji-smile text-success"></i>
+        </div>
+        <h2 class="about-card-title">What is <span class="gradient-text">Sentiment Analysis?</span></h2>
+        <p>
+          <strong>Sentiment Analysis</strong> (also called opinion mining) is the process of
+          computationally identifying and categorizing opinions expressed in text, particularly
+          to determine whether the writer's attitude is positive, negative, or neutral.
+        </p>
+        <p>
+          This project uses the <strong>VADER (Valence Aware Dictionary and sEntiment Reasoner)</strong>
+          model — a lexicon and rule-based tool specifically designed for social media and
+          short text contexts, making it ideal for news headlines.
+        </p>
+        <div class="vader-score-demo mt-3">
+          <div class="score-row">
+            <span class="score-label">Compound Score</span>
+            <div class="score-bar-wrap">
+              <div class="score-bar-track">
+                <div class="score-bar-fill" style="width:100%; background: linear-gradient(to right, #ef4444, #64748b 50%, #22c55e)"></div>
+                <div class="score-marker" style="left:50%">0</div>
+              </div>
+              <div class="score-range-labels">
+                <span>-1 (Very Negative)</span>
+                <span>+1 (Very Positive)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Why It Matters -->
+  <div class="glass-card about-card mb-5 animate-fade-up">
+    <div class="about-card-icon bg-warning bg-opacity-15">
+      <i class="bi bi-graph-up-arrow text-warning"></i>
+    </div>
+    <h2 class="about-card-title">Why Sentiment Analysis <span class="gradient-text">Matters in Stock Markets</span></h2>
+    <div class="row g-4 mt-1">
+      <div class="col-md-6">
+        <p>
+          Financial markets are driven by two forces: <strong>data and emotion</strong>.
+          While technical indicators track historical price movements, sentiment analysis captures
+          the pulse of investor psychology in real time.
+        </p>
+        <p>
+          Studies show that <strong>news sentiment can predict stock price movements</strong>
+          with up to 24-hour lead time. Major market events (earnings surprises, regulatory news,
+          geopolitical events) are reflected in news headlines before price charts react.
+        </p>
+      </div>
+      <div class="col-md-6">
+        <div class="use-cases">
+          {% set cases = [
+            ('lightbulb-fill', 'success', 'Algorithmic Trading', 'Integrate sentiment signals into trading strategies for data-driven decisions.'),
+            ('shield-fill', 'danger', 'Risk Management', 'Early warning system for negative news clusters before portfolio impact.'),
+            ('people-fill', 'primary', 'Investor Relations', 'Monitor public perception of companies in real time.'),
+            ('trophy-fill', 'warning', 'Competitive Intelligence', 'Track sentiment around competitors to gain market advantage.'),
+          ] %}
+          {% for icon, color, title, desc in cases %}
+          <div class="use-case-item">
+            <div class="use-case-icon bg-{{ color }} bg-opacity-15">
+              <i class="bi bi-{{ icon }} text-{{ color }}"></i>
+            </div>
+            <div>
+              <div class="fw-semibold">{{ title }}</div>
+              <div class="small text-muted">{{ desc }}</div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VADER Thresholds -->
+  <div class="glass-card about-card mb-5 animate-fade-up">
+    <div class="about-card-icon bg-info bg-opacity-15">
+      <i class="bi bi-sliders text-info"></i>
+    </div>
+    <h2 class="about-card-title">VADER <span class="gradient-text">Sentiment Thresholds</span></h2>
+    <p class="text-muted mb-4">The compound score is computed by normalizing all individual word scores. Thresholds used in this project:</p>
+    <div class="row g-3">
+      <div class="col-md-4">
+        <div class="threshold-card threshold-pos">
+          <div class="threshold-icon"><i class="bi bi-arrow-up-circle-fill text-success"></i></div>
+          <div class="threshold-formula">score &gt; 0.05</div>
+          <div class="threshold-label">POSITIVE</div>
+          <div class="small text-muted mt-1">Bullish market sentiment</div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="threshold-card threshold-neg">
+          <div class="threshold-icon"><i class="bi bi-arrow-down-circle-fill text-danger"></i></div>
+          <div class="threshold-formula">score &lt; -0.05</div>
+          <div class="threshold-label">NEGATIVE</div>
+          <div class="small text-muted mt-1">Bearish market sentiment</div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="threshold-card threshold-neu">
+          <div class="threshold-icon"><i class="bi bi-dash-circle-fill text-secondary"></i></div>
+          <div class="threshold-formula">-0.05 ≤ score ≤ 0.05</div>
+          <div class="threshold-label">NEUTRAL</div>
+          <div class="small text-muted mt-1">No clear directional bias</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Technologies -->
+  <div class="glass-card about-card mb-5 animate-fade-up">
+    <div class="about-card-icon bg-secondary bg-opacity-15">
+      <i class="bi bi-code-slash text-secondary"></i>
+    </div>
+    <h2 class="about-card-title">Technologies <span class="gradient-text">Used</span></h2>
+    <div class="row g-3 mt-1">
+      {% set techs = [
+        ('🐍', 'Python 3.11', 'Primary programming language', 'Backend logic, data processing, NLP integration'),
+        ('🌶️', 'Flask 3.0', 'Micro web framework', 'REST routing, template rendering, form handling'),
+        ('🧠', 'NLTK VADER', 'NLP sentiment engine', 'Compound sentiment scoring for financial text'),
+        ('📰', 'NewsAPI', 'News data provider', 'Real-time news article fetching & filtering'),
+        ('📊', 'Chart.js 4', 'Data visualization', 'Interactive charts: pie, bar, line, doughnut'),
+        ('🅱️', 'Bootstrap 5', 'CSS framework', 'Responsive grid system and UI components'),
+        ('📄', 'jsPDF', 'PDF generation', 'Client-side PDF report generation and download'),
+        ('☁️', 'Gunicorn', 'WSGI server', 'Production-grade server for Render / PythonAnywhere'),
+      ] %}
+      {% for emoji, name, type, desc in techs %}
+      <div class="col-md-6 col-lg-3">
+        <div class="tech-card">
+          <div class="tech-card-emoji">{{ emoji }}</div>
+          <div class="tech-card-name">{{ name }}</div>
+          <div class="tech-card-type text-muted small">{{ type }}</div>
+          <div class="tech-card-desc small mt-1">{{ desc }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- System Architecture -->
+  <div class="glass-card about-card animate-fade-up">
+    <div class="about-card-icon bg-primary bg-opacity-15">
+      <i class="bi bi-diagram-3-fill text-primary"></i>
+    </div>
+    <h2 class="about-card-title">System <span class="gradient-text">Architecture</span></h2>
+    <p class="text-muted mb-4">Data flow from user input to sentiment results:</p>
+
+    <div class="architecture-diagram">
+      <div class="arch-node arch-user">
+        <div class="arch-icon"><i class="bi bi-person-fill"></i></div>
+        <div class="arch-label">User</div>
+        <div class="arch-sub">Browser</div>
+      </div>
+      <div class="arch-arrow"><i class="bi bi-arrow-right"></i><span>HTTP Request</span></div>
+
+      <div class="arch-node arch-flask">
+        <div class="arch-icon"><i class="bi bi-server"></i></div>
+        <div class="arch-label">Flask</div>
+        <div class="arch-sub">Web Server</div>
+      </div>
+      <div class="arch-arrow"><i class="bi bi-arrow-right"></i><span>API Call</span></div>
+
+      <div class="arch-node arch-api">
+        <div class="arch-icon"><i class="bi bi-newspaper"></i></div>
+        <div class="arch-label">NewsAPI</div>
+        <div class="arch-sub">News Data</div>
+      </div>
+      <div class="arch-arrow"><i class="bi bi-arrow-right"></i><span>Raw Text</span></div>
+
+      <div class="arch-node arch-vader">
+        <div class="arch-icon"><i class="bi bi-brain"></i></div>
+        <div class="arch-label">VADER NLP</div>
+        <div class="arch-sub">Sentiment Engine</div>
+      </div>
+      <div class="arch-arrow"><i class="bi bi-arrow-right"></i><span>Scores + Labels</span></div>
+
+      <div class="arch-node arch-ui">
+        <div class="arch-icon"><i class="bi bi-display"></i></div>
+        <div class="arch-label">Dashboard</div>
+        <div class="arch-sub">Charts & Table</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</section>
+
+{% endblock %}

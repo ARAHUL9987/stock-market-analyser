@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+
+{% block title %}Contact{% endblock %}
+{% block meta_description %}Contact the SentimentIQ team — send us a message, request features, report bugs, or inquire about Enterprise pricing.{% endblock %}
+
+{% block content %}
+
+<section class="page-header contact-header">
+  <div class="container">
+    <div class="page-header-content">
+      <div class="section-badge"><i class="bi bi-envelope me-2"></i>Get In Touch</div>
+      <h1 class="page-header-title">Contact <span class="gradient-text">Us</span></h1>
+      <p class="page-header-sub">Have questions, feature requests, or partnership inquiries? We'd love to hear from you.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section-padding">
+<div class="container">
+  <div class="row g-5">
+
+    <!-- Contact Form -->
+    <div class="col-lg-7">
+      <div class="glass-card contact-form-card animate-fade-up">
+        <h3 class="contact-form-title">
+          <i class="bi bi-chat-dots-fill text-primary me-2"></i>Send a Message
+        </h3>
+        <p class="text-muted mb-4">We typically respond within 24 business hours.</p>
+
+        <form method="POST" action="{{ url_for('contact') }}" id="contactForm">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label for="name" class="form-label fw-semibold">Full Name <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-person-fill text-primary"></i></span>
+                <input type="text" class="form-control" id="name" name="name"
+                       placeholder="John Doe" required />
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <label for="email" class="form-label fw-semibold">Email Address <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-envelope-fill text-primary"></i></span>
+                <input type="email" class="form-control" id="email" name="email"
+                       placeholder="john@example.com" required />
+              </div>
+            </div>
+
+            <div class="col-12">
+              <label for="subject" class="form-label fw-semibold">Subject</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-tag-fill text-primary"></i></span>
+                <select class="form-select" id="subject" name="subject">
+                  <option value="general">General Inquiry</option>
+                  <option value="bug">Bug Report</option>
+                  <option value="feature">Feature Request</option>
+                  <option value="enterprise">Enterprise Pricing</option>
+                  <option value="api">API Access</option>
+                  <option value="project">B.Tech Project Help</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="col-12">
+              <label for="message" class="form-label fw-semibold">Message <span class="text-danger">*</span></label>
+              <textarea class="form-control" id="message" name="message" rows="5"
+                        placeholder="Describe your question or feedback in detail..."
+                        required></textarea>
+            </div>
+
+            <div class="col-12">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="newsletter" name="newsletter" />
+                <label class="form-check-label text-muted" for="newsletter">
+                  Subscribe to product updates and financial insights newsletter
+                </label>
+              </div>
+            </div>
+
+            <div class="col-12">
+              <button type="submit" class="btn btn-primary btn-lg w-100" id="contactSubmitBtn">
+                <i class="bi bi-send-fill me-2"></i>Send Message
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Contact Info -->
+    <div class="col-lg-5">
+      <div class="contact-info-wrap">
+        <div class="glass-card contact-info-card animate-fade-up" style="animation-delay:0.15s">
+          <h5 class="contact-info-title">
+            <i class="bi bi-info-circle-fill text-primary me-2"></i>Contact Information
+          </h5>
+          <div class="contact-info-items">
+            <div class="contact-info-item">
+              <div class="ci-icon bg-primary bg-opacity-15">
+                <i class="bi bi-mortarboard-fill text-primary"></i>
+              </div>
+              <div>
+                <div class="fw-semibold">B.Tech Minor Project</div>
+                <div class="text-muted small">NLP in Financial Analytics</div>
+              </div>
+            </div>
+            <div class="contact-info-item">
+              <div class="ci-icon bg-success bg-opacity-15">
+                <i class="bi bi-envelope-fill text-success"></i>
+              </div>
+              <div>
+                <div class="fw-semibold">sentimentiq@example.com</div>
+                <div class="text-muted small">Typical response: &lt;24hrs</div>
+              </div>
+            </div>
+            <div class="contact-info-item">
+              <div class="ci-icon bg-info bg-opacity-15">
+                <i class="bi bi-github text-info"></i>
+              </div>
+              <div>
+                <div class="fw-semibold">github.com/sentimentiq</div>
+                <div class="text-muted small">Open source contributions welcome</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Social Media -->
+        <div class="glass-card contact-social-card animate-fade-up" style="animation-delay:0.25s">
+          <h5 class="contact-info-title">
+            <i class="bi bi-share-fill text-primary me-2"></i>Follow Us
+          </h5>
+          <div class="social-grid">
+            {% set socials = [
+              ('github', '#1a1a2e', 'GitHub', 'Source code & contributions'),
+              ('linkedin', '#0077b5', 'LinkedIn', 'Professional network'),
+              ('twitter-x', '#1a1a2e', 'Twitter / X', 'Latest updates'),
+              ('youtube', '#ff0000', 'YouTube', 'Demo videos & tutorials'),
+            ] %}
+            {% for icon, color, name, desc in socials %}
+            <a href="#" class="social-card-item" style="--sc-color:{{ color }}" aria-label="{{ name }}">
+              <div class="social-card-icon">
+                <i class="bi bi-{{ icon }}"></i>
+              </div>
+              <div>
+                <div class="fw-semibold small">{{ name }}</div>
+                <div class="text-muted" style="font-size:0.7rem">{{ desc }}</div>
+              </div>
+            </a>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- Google Maps Placeholder -->
+        <div class="glass-card animate-fade-up" style="animation-delay:0.35s; overflow:hidden; border-radius:1rem;">
+          <div class="map-placeholder">
+            <div class="map-overlay">
+              <div class="map-pin">
+                <i class="bi bi-geo-alt-fill text-danger"></i>
+              </div>
+              <div class="map-info">
+                <div class="fw-bold">India</div>
+                <div class="small text-muted">B.Tech Engineering College</div>
+              </div>
+            </div>
+            <div class="map-grid">
+              {% for i in range(64) %}
+              <div class="map-cell"></div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  // Contact form submit animation
+  const contactForm = document.getElementById('contactForm');
+  const submitBtn = document.getElementById('contactSubmitBtn');
+  if (contactForm && submitBtn) {
+    contactForm.addEventListener('submit', function() {
+      submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Sending...';
+      submitBtn.disabled = true;
+    });
+  }
+</script>
+{% endblock %}

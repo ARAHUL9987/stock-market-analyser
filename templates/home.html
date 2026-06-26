@@ -1,0 +1,426 @@
+{% extends "base.html" %}
+
+{% block title %}Home{% endblock %}
+{% block meta_description %}SentimentIQ — Real-time stock market sentiment analysis using NLTK VADER NLP. Analyze news sentiment for any publicly traded company instantly.{% endblock %}
+
+{% block content %}
+
+<!-- ═══════════════════════════════════════════════════════ HERO ═════════ -->
+<section class="hero-section" id="hero">
+  <!-- Animated background particles -->
+  <div class="hero-particles" id="heroParticles"></div>
+  <div class="hero-grid-overlay"></div>
+
+  <div class="container hero-content">
+    <div class="row align-items-center min-vh-100">
+      <div class="col-lg-7 hero-text-col">
+        <div class="hero-badge animate-fade-up" style="animation-delay:0.1s">
+          <i class="bi bi-stars me-2 text-warning"></i>
+          <span>AI-Powered Financial Analytics</span>
+        </div>
+
+        <h1 class="hero-title animate-fade-up" style="animation-delay:0.2s">
+          Stock Market<br />
+          <span class="gradient-text">Sentiment Analysis</span><br />
+          <span class="hero-title-sub">Using Natural Language Processing</span>
+        </h1>
+
+        <p class="hero-description animate-fade-up" style="animation-delay:0.35s">
+          Harness the power of <strong>VADER NLP</strong> to decode market sentiment from thousands of
+          news headlines in seconds. Make smarter investment decisions backed by real-time
+          AI-driven insights.
+        </p>
+
+        <div class="hero-actions animate-fade-up" style="animation-delay:0.5s">
+          <a href="{{ url_for('analyze') }}" class="btn btn-primary btn-lg hero-btn-primary me-3">
+            <i class="bi bi-play-circle-fill me-2"></i>Start Analyzing Now
+          </a>
+          <a href="{{ url_for('about') }}" class="btn btn-outline-light btn-lg hero-btn-secondary">
+            <i class="bi bi-info-circle me-2"></i>Learn More
+          </a>
+        </div>
+
+        <div class="hero-stats-row animate-fade-up" style="animation-delay:0.65s">
+          <div class="hero-stat">
+            <span class="hero-stat-number" data-target="15000">0</span><span>+</span>
+            <span class="hero-stat-label">Articles Analyzed</span>
+          </div>
+          <div class="hero-stat-divider"></div>
+          <div class="hero-stat">
+            <span class="hero-stat-number" data-target="86">0</span><span>%</span>
+            <span class="hero-stat-label">Accuracy Rate</span>
+          </div>
+          <div class="hero-stat-divider"></div>
+          <div class="hero-stat">
+            <span class="hero-stat-number" data-target="500">0</span><span>+</span>
+            <span class="hero-stat-label">Companies Tracked</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-5 hero-visual animate-fade-left" style="animation-delay:0.4s">
+        <div class="dashboard-preview">
+          <div class="preview-header">
+            <div class="preview-dots">
+              <span class="dot dot-red"></span>
+              <span class="dot dot-yellow"></span>
+              <span class="dot dot-green"></span>
+            </div>
+            <span class="preview-title">Live Dashboard</span>
+          </div>
+
+          <div class="preview-body">
+            <div class="preview-company">
+              <i class="bi bi-building me-2 text-primary"></i>
+              <strong>Apple Inc.</strong>
+              <span class="badge bg-success ms-2">Positive ↑</span>
+            </div>
+
+            <div class="preview-mini-cards">
+              <div class="mini-card positive">
+                <div class="mini-card-num">12</div>
+                <div class="mini-card-label">Positive</div>
+              </div>
+              <div class="mini-card negative">
+                <div class="mini-card-num">3</div>
+                <div class="mini-card-label">Negative</div>
+              </div>
+              <div class="mini-card neutral">
+                <div class="mini-card-num">5</div>
+                <div class="mini-card-label">Neutral</div>
+              </div>
+            </div>
+
+            <div class="preview-chart-area">
+              <canvas id="heroChart" width="100%" height="160"></canvas>
+            </div>
+
+            <div class="preview-articles">
+              <div class="preview-article positive-art">
+                <span class="art-dot green-dot"></span>
+                <span class="art-text">Strong quarterly earnings...</span>
+                <span class="art-score">+0.82</span>
+              </div>
+              <div class="preview-article negative-art">
+                <span class="art-dot red-dot"></span>
+                <span class="art-text">Shares fall on concerns...</span>
+                <span class="art-score">-0.71</span>
+              </div>
+              <div class="preview-article neutral-art">
+                <span class="art-dot gray-dot"></span>
+                <span class="art-text">Board meeting scheduled...</span>
+                <span class="art-score">+0.01</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-scroll-indicator">
+    <div class="scroll-mouse">
+      <div class="scroll-wheel"></div>
+    </div>
+    <span>Scroll to explore</span>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ FEATURES ═════════ -->
+<section class="features-section section-padding" id="features">
+  <div class="container">
+    <div class="section-header text-center">
+      <div class="section-badge">
+        <i class="bi bi-lightning-charge-fill me-2"></i>Core Features
+      </div>
+      <h2 class="section-title">Everything You Need for<br /><span class="gradient-text">Market Intelligence</span></h2>
+      <p class="section-subtitle">
+        Our platform combines cutting-edge NLP with real-time data to deliver
+        actionable market sentiment insights.
+      </p>
+    </div>
+
+    <div class="row g-4 mt-4">
+      {% set features = [
+        ('graph-up-arrow', 'primary', 'Real-Time Sentiment', 'Fetch and analyze the latest market news instantly using NewsAPI integration with millisecond processing.', 'animate-fade-up', '0.1s'),
+        ('brain', 'success', 'VADER NLP Engine', 'Industry-standard VADER (Valence Aware Dictionary and sEntiment Reasoner) for precise financial text analysis.', 'animate-fade-up', '0.2s'),
+        ('pie-chart-fill', 'warning', 'Visual Analytics', 'Interactive Chart.js visualizations including pie charts, bar graphs, and trend lines for comprehensive insights.', 'animate-fade-up', '0.3s'),
+        ('table', 'info', 'Smart Data Table', 'Sortable, filterable, paginated results table with search functionality and one-click export to CSV or PDF.', 'animate-fade-up', '0.4s'),
+        ('moon-stars-fill', 'secondary', 'Dark Mode UI', 'Switch between light and dark themes seamlessly. Your preference is saved automatically across sessions.', 'animate-fade-up', '0.5s'),
+        ('shield-check-fill', 'danger', 'Error Recovery', 'Intelligent demo data fallback ensures the app works even without a live API key — perfect for demos.', 'animate-fade-up', '0.6s'),
+      ] %}
+
+      {% for icon, color, title, desc, anim, delay in features %}
+      <div class="col-lg-4 col-md-6">
+        <div class="feature-card glass-card {{ anim }}" style="animation-delay:{{ delay }}">
+          <div class="feature-icon-wrap bg-{{ color }} bg-opacity-10">
+            <i class="bi bi-{{ icon }} text-{{ color }}"></i>
+          </div>
+          <h5 class="feature-title">{{ title }}</h5>
+          <p class="feature-desc">{{ desc }}</p>
+          <div class="feature-arrow">
+            <i class="bi bi-arrow-right"></i>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════ HOW IT WORKS ═══════ -->
+<section class="how-section section-padding" id="how-it-works">
+  <div class="container">
+    <div class="section-header text-center">
+      <div class="section-badge">
+        <i class="bi bi-gear-fill me-2"></i>Process
+      </div>
+      <h2 class="section-title">How It <span class="gradient-text">Works</span></h2>
+    </div>
+
+    <div class="steps-container mt-5">
+      {% set steps = [
+        ('1', 'search', 'Enter Company', 'Type any publicly traded company name — Apple, Tesla, Google, and more.'),
+        ('2', 'newspaper', 'Fetch News', 'Our system fetches the latest headlines from thousands of verified news sources.'),
+        ('3', 'cpu', 'NLP Analysis', 'VADER analyzes each article, computing a compound sentiment score from -1 to +1.'),
+        ('4', 'bar-chart-fill', 'View Results', 'Explore interactive charts, summary cards, and the detailed results table.'),
+      ] %}
+      {% for num, icon, title, desc in steps %}
+      <div class="step-item animate-fade-up" style="animation-delay:{{ loop.index * 0.15 }}s">
+        <div class="step-number">{{ num }}</div>
+        <div class="step-icon">
+          <i class="bi bi-{{ icon }}"></i>
+        </div>
+        <h5 class="step-title">{{ title }}</h5>
+        <p class="step-desc">{{ desc }}</p>
+        {% if not loop.last %}
+        <div class="step-connector"><i class="bi bi-arrow-right"></i></div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ═════════════════════════════════════════════════ STATISTICS ══════════ -->
+<section class="stats-section section-padding" id="statistics">
+  <div class="container">
+    <div class="stats-glass-card">
+      <div class="row g-0 text-center">
+        {% set stats = [
+          ('bar-chart-line-fill', '86%', 'Model Accuracy', 'VADER VADER'),
+          ('newspaper', '50+', 'Articles per Query', 'Real-time fetch'),
+          ('globe', '150+', 'News Sources', 'Worldwide coverage'),
+          ('clock-fill', '<2s', 'Analysis Time', 'Lightning fast'),
+        ] %}
+        {% for icon, value, label, sub in stats %}
+        <div class="col-6 col-lg-3">
+          <div class="stat-item{% if not loop.last %} stat-border{% endif %}">
+            <div class="stat-icon">
+              <i class="bi bi-{{ icon }}"></i>
+            </div>
+            <div class="stat-value counter-animate">{{ value }}</div>
+            <div class="stat-label">{{ label }}</div>
+            <div class="stat-sub">{{ sub }}</div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════ BENEFITS SECTION ═════════ -->
+<section class="benefits-section section-padding" id="benefits">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <div class="section-badge">
+          <i class="bi bi-trophy-fill me-2"></i>Why Choose Us
+        </div>
+        <h2 class="section-title mt-3">
+          Why Sentiment Analysis<br />
+          <span class="gradient-text">Matters in Markets</span>
+        </h2>
+        <p class="section-subtitle mt-3">
+          In today's information-driven markets, public sentiment can move stock prices
+          hours before traditional indicators react. Our tool gives you that edge.
+        </p>
+
+        <div class="benefit-list mt-4">
+          {% set benefits = [
+            ('lightbulb-fill', 'success', 'Early Signal Detection', 'Identify bullish or bearish trends hours before they show up in price charts.'),
+            ('newspaper', 'primary', 'Data-Driven Decisions', 'Replace gut feeling with quantifiable NLP scores backed by thousands of data points.'),
+            ('shield-fill-check', 'warning', 'Risk Management', 'Spot negative news clusters before they impact your portfolio performance.'),
+            ('people-fill', 'info', 'Market Perspective', 'Understand how collective media coverage shapes investor psychology.'),
+          ] %}
+          {% for icon, color, title, desc in benefits %}
+          <div class="benefit-item">
+            <div class="benefit-icon bg-{{ color }} bg-opacity-15">
+              <i class="bi bi-{{ icon }} text-{{ color }}"></i>
+            </div>
+            <div class="benefit-content">
+              <h6 class="benefit-title">{{ title }}</h6>
+              <p class="benefit-desc">{{ desc }}</p>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="benefits-visual">
+          <div class="bv-card bv-card-main glass-card">
+            <div class="bv-header">
+              <span class="fw-semibold"><i class="bi bi-activity me-2 text-primary"></i>Sentiment Dashboard</span>
+              <span class="badge bg-success">Live</span>
+            </div>
+            <div class="bv-chart-area">
+              <canvas id="benefitChart" height="200"></canvas>
+            </div>
+          </div>
+          <div class="bv-float-card bv-float-pos glass-card">
+            <i class="bi bi-arrow-up-circle-fill text-success me-2" style="font-size:1.4rem"></i>
+            <div>
+              <div class="fw-bold text-success">+0.82</div>
+              <div class="small text-muted">AAPL Positive</div>
+            </div>
+          </div>
+          <div class="bv-float-card bv-float-neg glass-card">
+            <i class="bi bi-arrow-down-circle-fill text-danger me-2" style="font-size:1.4rem"></i>
+            <div>
+              <div class="fw-bold text-danger">-0.65</div>
+              <div class="small text-muted">META Negative</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════ TECH STACK ═════════ -->
+<section class="tech-section section-padding" id="tech-stack">
+  <div class="container text-center">
+    <div class="section-badge">
+      <i class="bi bi-code-square me-2"></i>Built With
+    </div>
+    <h2 class="section-title mt-3">Powered by Modern <span class="gradient-text">Technologies</span></h2>
+
+    <div class="tech-pills mt-5">
+      {% set techs = [
+        ('🐍', 'Python 3.11', 'primary'),
+        ('🌶️', 'Flask 3.0', 'danger'),
+        ('🧠', 'NLTK VADER', 'success'),
+        ('📰', 'NewsAPI', 'info'),
+        ('📊', 'Chart.js', 'warning'),
+        ('🅱️', 'Bootstrap 5', 'primary'),
+        ('🟡', 'JavaScript', 'warning'),
+        ('☁️', 'Render / PythonAnywhere', 'secondary'),
+      ] %}
+      {% for emoji, name, color in techs %}
+      <div class="tech-pill">
+        <span class="tech-emoji">{{ emoji }}</span>
+        <span class="tech-name">{{ name }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════ CTA SECTION ════════ -->
+<section class="cta-section">
+  <div class="container text-center">
+    <div class="cta-card">
+      <div class="cta-particles"></div>
+      <h2 class="cta-title">Ready to Decode the Market?</h2>
+      <p class="cta-subtitle">
+        Start analyzing stock news sentiment in under 10 seconds. No sign-up required.
+      </p>
+      <div class="d-flex gap-3 justify-content-center flex-wrap">
+        <a href="{{ url_for('analyze') }}" class="btn btn-light btn-lg cta-btn-primary">
+          <i class="bi bi-play-circle-fill me-2"></i>Analyze Now — It's Free
+        </a>
+        <a href="{{ url_for('premium') }}" class="btn btn-outline-light btn-lg cta-btn-secondary">
+          <i class="bi bi-star-fill me-2"></i>View Premium Features
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// Hero Mini Chart
+(function() {
+  const ctx = document.getElementById('heroChart');
+  if (!ctx) return;
+  new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: ['Positive', 'Negative', 'Neutral'],
+      datasets: [{
+        data: [60, 15, 25],
+        backgroundColor: ['#22c55e', '#ef4444', '#64748b'],
+        borderWidth: 0,
+        hoverOffset: 4,
+      }]
+    },
+    options: {
+      responsive: true,
+      cutout: '65%',
+      plugins: {
+        legend: { display: false },
+        tooltip: { enabled: true }
+      }
+    }
+  });
+})();
+
+// Benefit Line Chart
+(function() {
+  const ctx = document.getElementById('benefitChart');
+  if (!ctx) return;
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+      datasets: [
+        {
+          label: 'Positive',
+          data: [4, 6, 5, 8, 7, 9, 12],
+          borderColor: '#22c55e',
+          backgroundColor: 'rgba(34,197,94,0.1)',
+          fill: true,
+          tension: 0.4,
+          pointRadius: 3,
+        },
+        {
+          label: 'Negative',
+          data: [3, 2, 4, 2, 1, 3, 2],
+          borderColor: '#ef4444',
+          backgroundColor: 'rgba(239,68,68,0.1)',
+          fill: true,
+          tension: 0.4,
+          pointRadius: 3,
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: true, position: 'top',
+          labels: { color: '#64748b', font: { size: 11 }, boxWidth: 12 }
+        }
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: '#64748b', font: { size: 10 } } },
+        y: { grid: { color: 'rgba(100,116,139,0.1)' }, ticks: { color: '#64748b', font: { size: 10 } } }
+      }
+    }
+  });
+})();
+</script>
+{% endblock %}

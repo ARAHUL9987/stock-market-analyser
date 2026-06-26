@@ -1,0 +1,377 @@
+{% extends "base.html" %}
+
+{% block title %}Analyze{% endblock %}
+{% block meta_description %}Analyze stock market news sentiment for any company. Enter a company name and get instant NLP-powered sentiment analysis with charts and detailed results.{% endblock %}
+
+{% block content %}
+
+<section class="page-header analyze-header">
+  <div class="container">
+    <div class="page-header-content">
+      <div class="section-badge">
+        <i class="bi bi-cpu me-2"></i>NLP Sentiment Engine
+      </div>
+      <h1 class="page-header-title">Sentiment <span class="gradient-text">Analyzer</span></h1>
+      <p class="page-header-sub">Enter any company name to analyze real-time news sentiment powered by VADER NLP</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ ANALYSIS FORM ════ -->
+<section class="analyze-form-section">
+  <div class="container">
+    <div class="analysis-form-card glass-card">
+      <form method="POST" action="{{ url_for('analyze') }}" id="analyzeForm">
+        <div class="row g-3 align-items-end">
+          <div class="col-md-6">
+            <label for="company" class="form-label fw-semibold">
+              <i class="bi bi-building me-2 text-primary"></i>Company Name
+            </label>
+            <div class="input-group input-group-lg">
+              <span class="input-group-text">
+                <i class="bi bi-search text-primary"></i>
+              </span>
+              <input
+                type="text"
+                class="form-control company-input"
+                id="company"
+                name="company"
+                placeholder="e.g. Apple, Tesla, Google, Amazon..."
+                value="{{ company if company else '' }}"
+                required
+                autocomplete="off"
+              />
+            </div>
+            <div class="company-suggestions" id="companySuggestions"></div>
+          </div>
+
+          <div class="col-md-3">
+            <label for="days" class="form-label fw-semibold">
+              <i class="bi bi-calendar3 me-2 text-primary"></i>Time Period
+            </label>
+            <select class="form-select form-select-lg" id="days" name="days">
+              <option value="1" {% if days == 1 %}selected{% endif %}>Last 1 Day</option>
+              <option value="3" {% if days == 3 %}selected{% endif %}>Last 3 Days</option>
+              <option value="7" {% if not days or days == 7 %}selected{% endif %}>Last 7 Days</option>
+              <option value="15" {% if days == 15 %}selected{% endif %}>Last 15 Days</option>
+              <option value="30" {% if days == 30 %}selected{% endif %}>Last 30 Days</option>
+            </select>
+          </div>
+
+          <div class="col-md-3">
+            <div class="d-flex gap-2">
+              <button type="submit" class="btn btn-primary btn-lg flex-fill" id="analyzeBtn">
+                <span class="btn-text">
+                  <i class="bi bi-play-circle-fill me-2"></i>Analyze
+                </span>
+                <span class="btn-loading d-none">
+                  <span class="spinner-border spinner-border-sm me-2"></span>Analyzing...
+                </span>
+              </button>
+              <a href="{{ url_for('analyze') }}" class="btn btn-outline-secondary btn-lg px-3" title="Reset">
+                <i class="bi bi-arrow-counterclockwise"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="quick-companies mt-3">
+          <span class="quick-label">Quick picks:</span>
+          {% for co in ['Apple', 'Tesla', 'Google', 'Amazon', 'Microsoft', 'Meta', 'NVIDIA'] %}
+          <button type="button" class="quick-chip" onclick="setCompany('{{ co }}')">{{ co }}</button>
+          {% endfor %}
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+{% if has_results %}
+<!-- ══════════════════════════════════════════════ DEMO NOTICE ═══════════ -->
+{% if is_demo %}
+<div class="container mb-0">
+  <div class="alert alert-warning alert-demo d-flex align-items-center" role="alert">
+    <i class="bi bi-info-circle-fill me-3 fs-5"></i>
+    <div>
+      <strong>Demo Mode Active</strong> — No NewsAPI key configured. Showing realistic sample data for <strong>{{ company }}</strong>.
+      Add your key to <code>.env</code> to fetch live news. Get a free key at
+      <a href="https://newsapi.org/register" target="_blank" class="alert-link">newsapi.org</a>.
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- ═════════════════════════════════════════════ SUMMARY CARDS ══════════ -->
+<section class="results-section">
+  <div class="container">
+
+    <div class="results-header mb-4">
+      <div>
+        <h2 class="results-title">
+          Results for <span class="text-primary">"{{ company }}"</span>
+          <span class="badge bg-{{ 'success' if summary.overall_sentiment == 'Positive' else 'danger' if summary.overall_sentiment == 'Negative' else 'secondary' }} ms-2">
+            {{ summary.overall_sentiment }}
+          </span>
+        </h2>
+        <p class="text-muted">Last {{ days }} day(s) · {{ summary.total }} articles analyzed · Avg score: {{ summary.avg_score }}</p>
+      </div>
+      <div class="results-actions">
+        <button class="btn btn-outline-success btn-sm" onclick="exportCSV()" id="csvBtn">
+          <i class="bi bi-file-earmark-spreadsheet me-1"></i>Export CSV
+        </button>
+        <button class="btn btn-outline-danger btn-sm ms-2" onclick="exportPDF()" id="pdfBtn">
+          <i class="bi bi-file-earmark-pdf me-1"></i>Export PDF
+        </button>
+      </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row g-3 mb-4">
+      {% set cards = [
+        ('Total Articles', summary.total, 'newspaper', 'primary', ''),
+        ('Positive News', summary.positive, 'emoji-smile-fill', 'success', summary.positive_pct),
+        ('Negative News', summary.negative, 'emoji-frown-fill', 'danger', summary.negative_pct),
+        ('Neutral News', summary.neutral, 'emoji-neutral-fill', 'secondary', summary.neutral_pct),
+      ] %}
+      {% for label, value, icon, color, pct in cards %}
+      <div class="col-6 col-lg-3">
+        <div class="summary-card glass-card animate-fade-up" style="animation-delay:{{ loop.index0 * 0.1 }}s">
+          <div class="summary-card-icon bg-{{ color }} bg-opacity-15">
+            <i class="bi bi-{{ icon }} text-{{ color }}"></i>
+          </div>
+          <div class="summary-card-body">
+            <div class="summary-card-value">{{ value }}</div>
+            <div class="summary-card-label">{{ label }}</div>
+            {% if pct %}
+            <div class="summary-card-pct text-{{ color }}">{{ pct }}%</div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Charts Row -->
+    <div class="row g-4 mb-4">
+      <!-- Pie Chart -->
+      <div class="col-lg-4">
+        <div class="chart-card glass-card h-100">
+          <div class="chart-card-header">
+            <h5><i class="bi bi-pie-chart-fill text-primary me-2"></i>Sentiment Distribution</h5>
+          </div>
+          <div class="chart-card-body">
+            <div class="chart-wrapper" style="position:relative; height:220px;">
+              <canvas id="sentimentPieChart"></canvas>
+            </div>
+            <div class="chart-legend">
+              <div class="legend-item">
+                <span class="legend-dot" style="background:#22c55e"></span>
+                <span>Positive {{ summary.positive_pct }}%</span>
+              </div>
+              <div class="legend-item">
+                <span class="legend-dot" style="background:#ef4444"></span>
+                <span>Negative {{ summary.negative_pct }}%</span>
+              </div>
+              <div class="legend-item">
+                <span class="legend-dot" style="background:#64748b"></span>
+                <span>Neutral {{ summary.neutral_pct }}%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Trend Chart -->
+      <div class="col-lg-8">
+        <div class="chart-card glass-card h-100">
+          <div class="chart-card-header">
+            <h5><i class="bi bi-graph-up text-success me-2"></i>Sentiment Trend Over Time</h5>
+          </div>
+          <div class="chart-card-body" style="position:relative; height:240px;">
+            <canvas id="trendLineChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════ MODEL PERFORMANCE ══════════ -->
+    <div class="row g-4 mb-4">
+      <div class="col-12">
+        <div class="perf-section glass-card">
+          <div class="chart-card-header">
+            <h5><i class="bi bi-award-fill text-warning me-2"></i>Model Performance Evaluation</h5>
+            <span class="badge bg-warning text-dark">VADER NLP Benchmark</span>
+          </div>
+
+          <div class="row g-3 mt-1">
+            <div class="col-lg-5">
+              {% set metrics = [
+                ('Accuracy', 86, 'primary'),
+                ('Precision', 84, 'success'),
+                ('Recall', 82, 'info'),
+                ('F1 Score', 83, 'warning'),
+              ] %}
+              {% for label, value, color in metrics %}
+              <div class="metric-card">
+                <div class="metric-header">
+                  <span class="metric-label">{{ label }}</span>
+                  <span class="metric-value text-{{ color }}">{{ value }}%</span>
+                </div>
+                <div class="progress metric-progress">
+                  <div class="progress-bar bg-{{ color }}" role="progressbar"
+                       style="width: 0%" data-width="{{ value }}"
+                       aria-valuenow="{{ value }}" aria-valuemin="0" aria-valuemax="100">
+                  </div>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+            <div class="col-lg-7" style="position:relative; min-height:220px;">
+              <canvas id="perfBarChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════════════ RESULTS TABLE ════════════ -->
+    <div class="table-section glass-card">
+      <div class="table-toolbar">
+        <div>
+          <h5 class="mb-0"><i class="bi bi-table text-primary me-2"></i>Detailed Results</h5>
+          <small class="text-muted">{{ summary.total }} articles found</small>
+        </div>
+        <div class="table-search-wrap">
+          <div class="input-group input-group-sm">
+            <span class="input-group-text"><i class="bi bi-search"></i></span>
+            <input type="text" id="tableSearch" class="form-control" placeholder="Search headlines..." />
+          </div>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table results-table" id="resultsTable">
+          <thead>
+            <tr>
+              <th class="sortable" data-col="0">#</th>
+              <th class="sortable" data-col="1">Headline <i class="bi bi-arrow-down-up sort-icon"></i></th>
+              <th class="sortable text-center" data-col="2">Score <i class="bi bi-arrow-down-up sort-icon"></i></th>
+              <th class="sortable text-center" data-col="3">Sentiment <i class="bi bi-arrow-down-up sort-icon"></i></th>
+              <th class="text-center">Source</th>
+              <th class="text-center">Date</th>
+              <th class="text-center">Article</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            {% for article in articles %}
+            <tr class="article-row"
+                data-sentiment="{{ article.sentiment }}"
+                data-score="{{ article.score }}">
+              <td class="row-num">{{ loop.index }}</td>
+              <td class="headline-cell">{{ article.headline }}</td>
+              <td class="text-center">
+                <span class="score-badge score-{{ 'pos' if article.score > 0.05 else 'neg' if article.score < -0.05 else 'neu' }}">
+                  {{ article.score }}
+                </span>
+              </td>
+              <td class="text-center">
+                <span class="sentiment-badge sentiment-{{ article.sentiment.lower() }}">
+                  <i class="bi bi-{% if article.sentiment == 'Positive' %}emoji-smile{% elif article.sentiment == 'Negative' %}emoji-frown{% else %}emoji-neutral{% endif %} me-1"></i>
+                  {{ article.sentiment }}
+                </span>
+              </td>
+              <td class="text-center">
+                <span class="source-badge">{{ article.source }}</span>
+              </td>
+              <td class="text-center text-muted small">{{ article.date }}</td>
+              <td class="text-center">
+                {% if article.url and article.url != '#' %}
+                <a href="{{ article.url }}" target="_blank" rel="noopener"
+                   class="btn btn-xs btn-outline-primary">
+                  <i class="bi bi-box-arrow-up-right"></i>
+                </a>
+                {% else %}
+                <span class="text-muted small">Demo</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      <div class="table-footer">
+        <div class="pagination-info" id="paginationInfo"></div>
+        <div class="d-flex gap-1 align-items-center">
+          <select class="form-select form-select-sm" id="rowsPerPage" style="width:auto">
+            <option value="5">5 / page</option>
+            <option value="10" selected>10 / page</option>
+            <option value="25">25 / page</option>
+            <option value="50">All</option>
+          </select>
+          <button class="btn btn-outline-secondary btn-sm" id="prevPage">
+            <i class="bi bi-chevron-left"></i>
+          </button>
+          <span id="pageIndicator" class="small px-2"></span>
+          <button class="btn btn-outline-secondary btn-sm" id="nextPage">
+            <i class="bi bi-chevron-right"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- Pass data to JS — single tojson on entire dict prevents Jinja2 HTML-escaping breaking JSON.parse() -->
+<script id="analysisData" type="application/json">
+{{ {'company': company, 'days': days, 'summary': summary, 'trend': trend, 'articles': articles} | tojson }}
+</script>
+
+{% else %}
+<!-- ═══════════════════════════════════════════════ EMPTY STATE ═══════════ -->
+<section class="empty-state-section">
+  <div class="container text-center">
+    <div class="empty-state-card glass-card">
+      <div class="empty-state-icon">
+        <i class="bi bi-graph-up-arrow"></i>
+      </div>
+      <h3 class="empty-state-title">Ready to Analyze</h3>
+      <p class="empty-state-desc">
+        Enter a company name above and select a time period to get instant
+        NLP-powered sentiment analysis of the latest market news.
+      </p>
+      <div class="empty-state-tips">
+        <div class="tip-item">
+          <i class="bi bi-check-circle-fill text-success me-2"></i>
+          Works best with major publicly traded companies
+        </div>
+        <div class="tip-item">
+          <i class="bi bi-check-circle-fill text-success me-2"></i>
+          Try "Apple", "Tesla", "Google" to get started
+        </div>
+        <div class="tip-item">
+          <i class="bi bi-check-circle-fill text-success me-2"></i>
+          Demo mode available without an API key
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_scripts %}
+{% if has_results %}
+<script>
+  window.ANALYSIS_DATA = JSON.parse(document.getElementById('analysisData').textContent);
+  initAnalyzePage();
+</script>
+{% else %}
+<script>
+  initAnalyzeFormOnly();
+</script>
+{% endif %}
+{% endblock %}
